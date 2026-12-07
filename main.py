@@ -61,7 +61,7 @@ if "df" in st.session_state:
 
    
    st.subheader("Visualization")
-   tab1,tab2,tab3=st.tabs(["Scatter Plot","Histogram","Box Plot"])
+   tab1,tab2,tab3,tab4=st.tabs(["Scatter Plot","Histogram","Box Plot","others"])
    with tab1:
         #creates a dropdown list.
         col1, col2 = st.columns(2)
@@ -93,5 +93,18 @@ if "df" in st.session_state:
         col=st.selectbox("Select column for box plot", df.select_dtypes(include="number").columns)
         fig_box= px.box(df,y=col, title=f"Box Plot of {col}" )
         st.plotly_chart(fig_box)
+   with tab4:
+        cat_col = st.selectbox("Choose a column", df.columns)
 
+        counts = df[cat_col].value_counts().reset_index()
+        counts.columns = [cat_col, "Count"]
+  #add radio button to choose between bar chart and pie chart
+        chart_type = st.radio("Choose chart type", ("Bar Chart", "Pie Chart"))
+        if chart_type == "Bar Chart":
+           st.plotly_chart(px.bar(counts, x=cat_col, y="Count"))
+        elif chart_type == "Pie Chart":
+           fig_pie = px.pie(counts, names=cat_col, values="Count", title=f"Pie Chart of {cat_col}")
+           st.plotly_chart(fig_pie)
+        else:
+           st.write("Please select a chart type.")
      
