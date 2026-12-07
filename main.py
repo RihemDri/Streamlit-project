@@ -77,13 +77,15 @@ if "df" in st.session_state:
         st.plotly_chart(fig_scatter)
         #--
     #---------creating a Histogram------------
-        
+   with tab2:   
         hist_col = st.selectbox("Select column for histogram", df.columns)
         bins = st.slider("Number of bins", min_value=5, max_value=100, value=20)
-
+        # color
+        color =st.color_picker("choose a color","#BF175D")
         # Create histogram
 
-        fig_hist = px.histogram(df,x=hist_col,nbins=bins, title=f"Histogram of {hist_col}")
+        fig_hist = px.histogram(df,x=hist_col,nbins=bins, title=f"Histogram of {hist_col}"
+                                ,color_discrete_sequence=[color])
         fig_hist.update_traces(opacity=0.75, marker_line_width=1, marker_line_color="black")
         st.plotly_chart(fig_hist)
 
