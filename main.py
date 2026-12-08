@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
+import pickle
 
 
 st.set_page_config(page_title="my_app", page_icon="✨", 
@@ -127,7 +128,88 @@ if "df" in st.session_state:
         else:
            st.write("Please select a chart type.")
 
-   #cretae histogram
-   
 
-     
+
+ 
+st.title("👩🏻‍⚕️diabetes prediction App")
+
+
+
+model =pickle.load(open("random_forest_model.pkl","rb"))
+st.subheader("Enter Patient Data")
+
+
+col1,col2 =st.columns(2)
+
+with col1:
+   preg = st.number_input("Pregnancies", min_value=0, max_value=25, value=1, help="Number of times pregnant")
+   glucose = st.number_input("Glucose Level", min_value=0, max_value=300, value=120, help="Blood sugar level")
+   bp = st.number_input("Blood Pressure", min_value=0, max_value=200, value=70, help="Diastolic blood pressure")
+   skin = st.number_input("Skin Thickness", min_value=0, max_value=100, value=20, help="Triceps skin fold thickness")
+   insulin = st.number_input("Insulin", min_value=0, max_value=900, value=80, help="2-hour serum insulin level")
+with col2:
+   bmi = st.number_input("BMI", min_value=0.0, max_value=70.0, value=25.0, help="Body Mass Index")
+   dpf = st.number_input("Diabetes Pedigree Function", min_value=0.0, max_value=3.0, value=0.5, help="Family history likelihood")
+   age = st.number_input("Age", min_value=1, max_value=120, value=30)
+
+# Prepare data in model format 
+st.subheader("Patient information⚕️")
+input_data = pd.DataFrame({
+'Pregnancies': [preg],
+'Glucose': [glucose],
+'BloodPressure': [bp],
+'SkinThickness': [skin],
+#'Insulin': [insulin],
+'BMI': [bmi],
+'DiabetesPedigreeFunction': [dpf],
+'Age': [age]
+})
+st.write(input_data)
+
+
+    #add important features 
+st.subheader("Important Features for Diabetes Prediction")
+importances = model.feature_importances_
+features =input_data.columns
+    #crete a dataframe for feature importance
+feature_importance_df = pd.DataFrame({
+        'Feature': features,
+        'Importance': importances
+    }).sort_values(by='Importance', ascending=False)
+#st.write(feature_importance_df)
+with st.expander("⚕️Important Features"):
+        #display feature importance
+        fig_importance = px.bar(
+            feature_importance_df,
+            x='Importance',
+            y='Feature',
+            orientation='h',
+            title='Feature Importance',
+            color='Importance',
+            color_continuous_scale='Viridis')
+        
+        st.plotly_chart(fig_importance)
+
+# Prediction button:
+if st.button("Predict"):
+   prediction = model.predict(input_data)[0]
+   
+   if prediction == 1:
+        st.error("🩸 The model predicts: Diabetes Detected")
+   else:
+        st.success("✅ The model predicts: No Diabetes")
+
+#display prob 
+prob =model.predict_proba(input_data)
+st.write(prob)
+st.metric(label="prob of diabetes ",value =f"{prob[0][1]:.2f}")
+st.progress(int(prob[0][1]*100),text="diabetes probability")
+
+        # risk level interpretation
+st.subheader("Risk Level Interpretation")
+if prob[0][1] < 0.2:
+ st.success("Low Risk of Diabetes")
+elif 0.2 <= prob[0][1] < 0.5:
+ st.warning("Moderate Risk of Diabetes")
+else:
+ st.error("High Risk of Diabetes")
