@@ -65,16 +65,33 @@ if "df" in st.session_state:
    with tab1:
         #creates a dropdown list.
         col1, col2 = st.columns(2)
+        numric_data = df.select_dtypes(include ="number").columns
         with col1:
-            x_col = st.selectbox("Select X-axis", df.columns)
+            x_col = st.selectbox("Select X-axis", numric_data)
         #ensures the dropdown lists all columns in the dataset.
         with col2:
-            y_col = st.selectbox("Select Y-axis", df.columns)
+            y_col = st.selectbox("Select Y-axis", numric_data)
 
         #Creating a Scatter Plot
         fig_scatter = px.scatter(df, x=x_col, y=y_col, title="Scatter Plot")
         # Displaying the Plot
         st.plotly_chart(fig_scatter)
+        with st.expander("show correlation"):
+            corr =df[[x_col,y_col]].corr().iloc[0, 1]
+            st.metric(label=f'correlation between {x_col} & {y_col}',value=round(corr,2))
+            
+            st.caption("1- perfect positive , 0 = no link  ,-1=perfect negative ")
+
+
+            #create a heatmap ------------------
+            corr_matrix = df.select_dtypes(include="number").corr()
+            fig = px.imshow(corr_matrix, text_auto='.2f',color_continuous_scale="RdBu_r",
+    title="Correlation Heatmap")
+            st.plotly_chart(fig)
+             
+
+
+
         #--
     #---------creating a Histogram------------
    with tab2:   
@@ -88,6 +105,8 @@ if "df" in st.session_state:
                                 ,color_discrete_sequence=[color])
         fig_hist.update_traces(opacity=0.75, marker_line_width=1, marker_line_color="black")
         st.plotly_chart(fig_hist)
+
+
 
    with tab3:
         col=st.selectbox("Select column for box plot", df.select_dtypes(include="number").columns)
@@ -107,4 +126,8 @@ if "df" in st.session_state:
            st.plotly_chart(fig_pie)
         else:
            st.write("Please select a chart type.")
+
+   #cretae histogram
+   
+
      
